@@ -1,0 +1,7 @@
+# Ara çıkarım dosyaları (slayt XML dökümü) — derlenmiş ürün değil
+.extract/
+
+# OS / editor
+Thumbs.db
+.DS_Store
+*.tmp

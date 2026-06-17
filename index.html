@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blockchain Sınav Crash Course — Türkçe</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">⛓️ Blockchain <span>Sınav Modu</span></div>
+    <input id="search" type="search" placeholder="Ara: hash, nonce, fork, konsensüs, cüzdan…" autocomplete="off">
+    <button class="btn" id="theme-btn" title="Tema değiştir">🌙 Karanlık</button>
+    <button class="btn" id="reset-btn" title="İlerlemeyi sıfırla">↺ Sıfırla</button>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="progress-text" id="progress-text">Tamamlanan konu: 0</div>
+  </div>
+</header>
+
+<div class="layout">
+  <!-- ============ TOC ============ -->
+  <nav class="toc" id="toc">
+    <a href="#crash"><span class="toc-num">1</span>Sınav Özeti</a>
+    <a href="#moduller"><span class="toc-num">2</span>Öğrenme Modülleri</a>
+    <a href="#cheat"><span class="toc-num">3</span>Cheat Sheet</a>
+    <a href="#nasil"><span class="toc-num">4</span>Nasıl Çalışır</a>
+    <a href="#kripto"><span class="toc-num">5</span>Kriptografi</a>
+    <a href="#blok"><span class="toc-num">6</span>Blok Yapısı</a>
+    <a href="#konsensus"><span class="toc-num">7</span>Konsensüs</a>
+    <a href="#btc-eth"><span class="toc-num">8</span>Bitcoin vs Ethereum</a>
+    <a href="#akilli"><span class="toc-num">9</span>Akıllı Sözleşme</a>
+    <a href="#turler"><span class="toc-num">10</span>Blockchain Türleri</a>
+    <a href="#vs-db"><span class="toc-num">11</span>Blockchain vs Veri Tabanı</a>
+    <a href="#avantaj"><span class="toc-num">12</span>Avantaj / Sınırlama</a>
+    <a href="#uygulama"><span class="toc-num">13</span>Uygulama Alanları</a>
+    <a href="#son15"><span class="toc-num">14</span>Son 15 Dakika</a>
+    <a href="#quiz"><span class="toc-num">15</span>Quiz</a>
+    <a href="#flash"><span class="toc-num">16</span>Flashcard</a>
+    <a href="#strateji"><span class="toc-num">17</span>Sınav Stratejisi</a>
+  </nav>
+
+  <main>
+
+  <!-- ============ 1. CRASH SUMMARY ============ -->
+  <section class="card" id="crash">
+    <h2><span class="sec-num">1</span> Sınav Hızlı Özeti (Crash Summary)</h2>
+    <p class="sec-sub">Sınava girmeden önce mutlaka oku. Tüm dersin omurgası burada.</p>
+
+    <div class="box tanim"><span class="box-tag">Tanım</span>
+      <b>Blockchain (blok zinciri):</b> Şifrelenmiş işlem takibi sağlayan, <span class="kw">dağıtık (distributed)</span> bir veri tabanıdır. Kimin neye sahip olduğunu ve taraflar arasında neyin gönderildiğini ispatlayan, <b>merkeze bağlı olmayan güvenli bir kayıt defteridir.</b> Veriler <b>zincir modeliyle</b>, birbirine bağlı <b>bloklar</b> halinde şifreli olarak saklanır.
+    </div>
+
+    <h3>Neden var? (Niçin ortaya çıktı?)</h3>
+    <ul>
+      <li><b>2008 küresel finans krizi</b> → bankalara ve merkezi kurumlara güven sarsıldı.</li>
+      <li>İnsanlar <b>aracıya/üçüncü tarafa güvenmeden</b> değer transfer edebilecekleri bir sistem istedi.</li>
+      <li>Çözüm: <b>Bitcoin</b> — hiçbir merkeze bağlı olmadan çalışan, kriptografi + dağıtık veri yapısı + blockchain kayıt sistemiyle korunan dijital para.</li>
+    </ul>
+
+    <h3>Bir blockchain nasıl çalışır? (tek cümlelik özet)</h3>
+    <p>İşlem başlatılır → ağa yayılır → ağdaki bilgisayarlar (<span class="kw">node</span>) doğrular → işlemler bir <b>blok</b>ta toplanır → çoğunluk uzlaşırsa (<span class="kw">konsensüs</span>) blok onaylanır → bloğa <span class="kw">hash</span> + <b>zaman damgası</b> eklenir → blok zincire eklenir ve işlem kesinleşir.</p>
+
+    <h3>Sınavda en kritik konular (slaytlarda tekrar tekrar geçenler)</h3>
+    <div class="tag-list">
+      <span>Blockchain'in 3 temel teknolojisi</span><span>Hash & Nonce</span>
+      <span>Madencilik & Proof of Work</span><span>Konsensüs</span>
+      <span>Genesis blok</span><span>Ağ çeşitleri (Public/Private...)</span>
+      <span>Akıllı sözleşme</span><span>Public/Private key</span>
+      <span>Soft/Hard Fork</span><span>Cüzdan türleri (hot/cold)</span>
+      <span>DLT</span><span>ICO</span>
+    </div>
+    <div class="box onemli"><span class="box-tag">Önemli</span>
+      <b>Blockchain'in 3 temel teknolojisi</b> (Hafta 2'de vurgulanır, neredeyse kesin soru):
+      <ol style="margin:6px 0">
+        <li><b>Kriptografi</b> — tüm işlemler şifreli fonksiyonlar halinde saklanır.</li>
+        <li><b>P2P (Peer-to-Peer)</b> — ağa bağlı her bilgisayar (node) işlemlerin <b>kopyasına</b> sahiptir.</li>
+        <li><b>Konsensüs (Uzlaşma)</b> — her işlem ağdaki <b>çoğunluğun ortak onayı</b> ile gerçekleşir.</li>
+      </ol>
+    </div>
+
+    <h3>Blockchain vs Geleneksel Veri Tabanı (özet fark)</h3>
+    <div class="table-scroll"><table>
+      <tr><th>Geleneksel Veri Tabanı</th><th>Blockchain</th></tr>
+      <tr><td>Merkezi — tek otorite kontrol eder</td><td>Dağıtık — kontrol ağdaki herkese yayılmış</td></tr>
+      <tr><td>Veri değiştirilebilir/silinebilir (satır satır işlenir)</td><td>Veri pratikte değiştirilemez; sadece <b>ters işlemle</b> geri alınır</td></tr>
+      <tr><td>Güven kuruma/aracıya dayanır</td><td>Güven <b>kriptografi + konsensüs</b>e dayanır, aracı gerekmez</td></tr>
+      <tr><td>Hızlı ve ucuz</td><td>Daha yavaş ve maliyetli ama şeffaf & değiştirilemez</td></tr>
+    </table></div>
+
+    <div class="box karistirma"><span class="box-tag">Karıştırma</span>
+      Sınavda en çok karıştırılanlar:
+      <ul style="margin:6px 0">
+        <li><b>Public key ↔ Private key</b> (açık herkese, gizli yalnız sahibe).</li>
+        <li><b>Hash ↔ Şifreleme (encryption)</b> — hash tek yönlüdür, geri açılamaz; şifreleme çift yönlüdür.</li>
+        <li><b>Soft Fork ↔ Hard Fork</b> (geriye uyumlu ↔ geriye uyumsuz).</li>
+        <li><b>Sıcak (hot) ↔ Soğuk (cold) cüzdan</b> (online ↔ offline).</li>
+        <li><b>DLT ↔ Blockchain</b> — blockchain bir DLT türüdür; her DLT zincir yapısında değildir (örn. Corda).</li>
+        <li><b>Coin ↔ Token</b> (kendi zinciri olan ↔ başka zincir üstünde çıkan).</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ 2. MODULES ============ -->
+  <section class="card" id="moduller">
+    <h2><span class="sec-num">2</span> Konu Bazlı Öğrenme Modülleri</h2>
+    <p class="sec-sub">Her modül slayt içeriğine dayanır. Başlığa tıkla → aç. Sağdaki kutuyu işaretle → ilerlemen kaydedilir.</p>
+
+    <!-- M1 -->
+    <details class="module" data-topic="m-temel">
+      <summary>1) Temel Kavramlar: Veri, Veri Tabanı, Büyük Veri, Bulut, P2P
+        <label class="topic-check"><input type="checkbox"> Öğrendim</label></summary>
+      <div class="module-body">
+        <p><b>Basit:</b> Blockchain'i anlamak için önce verinin nerede ve nasıl saklandığını bilmen gerekir.</p>
+        <div class="box tanim"><span class="box-tag">Tanım</span>
+          <b>Veri:</b> ölçüm/gözlem/deneyle elde edilen <b>ham bilgi parçacığı</b>; tek başına anlam ifade etmez.<br>
+          <b>Bilgi:</b> verinin işlenmiş, anlamlandırılmış hâli. <i>"Bilgisayarın veriye, insanın bilgiye ihtiyacı vardır."</i><br>
+          <b>Veri tabanı:</b> birbirine bağlı bilgi kümelerinin depolandığı yer; veriler <b>satır satır</b> işlenir.<br>
+          <b>Büyük Veri (Big Data) — 5 madde:</b> Büyüklük, Hız, Çeşitlilik, Doğrulama, Değer.
+        </div>
+        <p><b>Bulut Bilişim modelleri:</b> <b>SaaS</b> (yazılım: CRM/ERP), <b>IaaS</b> (altyapı: sanal sunucu — en temel hizmet), <b>PaaS</b> (platform: geliştiriciye donanım+yazılım katmanı).</p>
+        <p><b>P2P (Peer-to-Peer):</b> iki/daha fazla istemci arasında veri paylaşımı protokolü. Örnek: <b>Torrent</b>. Bilgisayarlar birbirinin kaynağını hem paylaşır hem kullanır.</p>
+        <div class="box uyari"><span class="box-tag">Uyarı</span> Bulut bilişim avantajlıdır ama <b>özünde merkezi veri tabanları</b> içerir → blockchain'in dağıtık/merkezsiz isteklerini <b>tam karşılamaz</b>. (Sınav tuzağı!)</div>
+        <div class="box remember"><span class="box-tag">⭐ Bunu Unutma</span> Veri tabanı türleri: <b>Merkezi → Merkezi Olmayan → Dağıtık</b>. Blockchain = <b>dağıtık</b> veri tabanı mantığı.</div>
+        <div class="box ipucu"><span class="box-tag">Olası Soru</span> "Büyük verinin 5 özelliğini sayınız" / "SaaS, IaaS, PaaS farkı nedir?"</div>
+      </div>
+    </details>
+
+    <!-- M2 -->
+    <details class="module" data-topic="m-dlt">
+      <summary>2) Dağıtık Defter Teknolojisi (DLT) & Merkezi/Dağıtık Sistemler
+        <label class="topic-check"><input type="checkbox"> Öğrendim</label></summary>
+      <div class="module-body">
+        <div class="box tanim"><span class="box-tag">Tanım</span>
+          <b>DLT (Distributed Ledger Technology):</b> parçalara ayrılmış verinin <b>farklı merkezlerde</b> saklanması. Tıpkı P2P gibi veri birden fazla noktada ve dağıtık olduğu için <b>tek elden kontrol edilemez.</b>
+        </div>
+        <p><b>Teknik:</b> Tarihsel defter örnekleri: tablet, papirüs, tally çubukları, büyük defter, hesap tablosu → bunların dijital/dağıtık hâli DLT.</p>
+        <div class="box karistirma"><span class="box-tag">Karıştırma</span> <b>DLT ≠ Blockchain.</b> Blockchain, verisini <b>zincirlenmiş bloklarla</b> tutan bir DLT <b>türüdür.</b> Corda gibi bazı sistemler DLT'dir ama klasik blok-zincir yapısını kullanmaz.</div>
+        <div class="box ipucu"><span class="box-tag">Olası Soru</span> "Dağıtık defter teknolojisi nedir, merkezi sistemden farkı?"</div>
+      </div>
+    </details>
+
+    <!-- M3 -->
+    <details class="module" data-topic="m-blockchain">
+      <summary>3) Blockchain Nedir & 3 Temel Teknolojisi
+        <label class="topic-check"><input type="checkbox"> Öğrendim</label></summary>
+      <div class="module-body">
+        <div class="box tanim"><span class="box-tag">Tanım</span> Blockchain, verinin <b>zincir modeliyle inşa edilmiş dağıtık bir veri tabanında şifreli</b> biçimde saklanmasıdır. Merkeze bağlı değildir; işlemlere <b>üçüncü şahıs/kurumlar müdahale edemez.</b></div>
+        <div class="box onemli"><span class="box-tag">Önemli — 3 Temel Teknoloji</span>
+          <b>1. Kriptografi:</b> işlemler şifreli fonksiyonlar halinde saklanır.<br>
+          <b>2. P2P:</b> ağdaki her bilgisayar (node) işlemlerin <b>kopyasına</b> sahiptir.<br>
+          <b>3. Konsensüs:</b> her işlem çoğunluğun <b>ortak onayı</b> ile gerçekleşir.
+        </div>
+        <h4>Çalışma mantığı (6 adım — slayttan birebir)</h4>
+        <ol>
+          <li>Şifrelenmiş veriler ağda <b>bloklar</b> halinde saklanır.</li>
+          <li>Her blokta <b>bir önceki bloğun bilgisi</b> yer alır → zincir gibi peşi sıra bağlanır.</li>
+          <li>Her bloğun <b>maksimum veri saklama hacmi</b> vardır.</li>
+          <li>İlk bloğa <b>Genesis</b> denir.</li>
+          <li>Ağdaki bilgisayarlar <b>tüm işlem kayıtlarının kopyasına</b> sahiptir.</li>
+          <li>Yeni blok oluşturulurken <b>madenciler</b> görev alır; zorluk seviyesine göre ödüllendirilir.</li>
+        </ol>
+        <div class="box remember"><span class="box-tag">⭐ Bunu Unutma</span> <b>Genesis = ilk blok.</b> Her blok bir öncekinin bilgisini taşır → bu yüzden zincir <b>değiştirilemez (tamper-resistant)</b> hâle gelir.</div>
+        <div class="box ipucu"><span class="box-tag">Olası Soru</span> "Blockchain'in 3 temel teknolojisini açıklayınız" — neredeyse kesin.</div>
+      </div>
+    </details>
+
+    <!-- M4 -->
+    <details class="module" data-topic="m-islem">
+      <summary>4) İşlem Akışı (Transaction Flow) — 5 Adım
+        <label class="topic-check"><input type="checkbox"> Öğrendim</label></summary>
+      <div class="module-body">
+        <ol>
+          <li><b>İşlem Başlangıcı:</b> verilen emirle transfer başlatılır.</li>
+          <li><b>Blok:</b> tüm veriler/işlemler bir araya gelip <b>blok</b> oluşturur; blok ağdaki bilgisayarların kontrol ve onayına sunulur.</li>
+          <li><b>Doğrulama:</b> node'lar protokole uygun olarak bloğu kontrol eder; çoğunluk uzlaşırsa blok doğrulanır.</li>
+          <li><b>Şifreleme (Hash):</b> doğrulanan bloğa <b>dijital zaman damgası</b> ve <b>hash kodu</b> eklenir.</li>
+          <li><b>İşlemin Tamamlanması:</b> yeni veri zincire eklenir → işlem güvenle tamamlanmış sayılır.</li>
+        </ol>
+        <div class="box ipucu"><span class="box-tag">Olası Soru</span> "Bir blockchain işleminin adımlarını sırayla yazınız." → Sıra çok önemli, ezberle.</div>
+      </div>
+    </details>
+
+    <!-- M5 -->
+    <details class="module" data-topic="m-mining">
+      <summary>5) Madencilik (Mining), Hash, Nonce & Proof of Work
+        <label class="topic-check"><input type="checkbox"> Öğrendim</label></summary>
+      <div class="module-body">
+        <div class="box tanim"><span class="box-tag">Tanım</span> <b>Madencilik (Mining):</b> donanımla internetten bir algoritma indirip <b>deşifre etmek</b> ve karşılığında sistemce <b>kripto para ile ödüllendirilmek.</b></div>
+        <p><b>Madencinin rolü:</b> her veri bloğunun <b>oluşturulması ve doğrulanması</b> için gereken işlem gücünü sağlar; karşılığında kripto para kazanır.</p>
+        <div class="box onemli"><span class="box-tag">Önemli — Hash & Nonce</span>
+          <b>Hash:</b> kriptografik hash fonksiyonu veriyi sabit bir <b>hash değerine</b> çevirir. <b>Veride tek bir nokta değişse bile tüm hash değişir.</b><br>
+          <b>Nonce:</b> aynı veriden <b>farklı bir hash</b> elde etmek için eklenen <b>rastgele sayı.</b> Madenci, önceki bloklarla uyumlu doğru <b>nonce + hash</b> kombinasyonunu arar.
+        </div>
+        <p><b>Bitcoin'de:</b> her blok ~<b>10 dakikada</b> bir eklenir; uygun hash koduna sahip olması gerekir.</p>
+        <div class="box ornek"><span class="box-tag">Örnek</span> Önceki hash + yeni nonce → yeni bloğun 1. hash'i bulunur; bu hash önceki işlemin içeriğini yansıtır. Böylece bloklar birbirine bağlanır.</div>
+        <div class="box remember"><span class="box-tag">⭐ Bunu Unutma</span> <b>Proof of Work (PoW):</b> binlerce kişi içinden o bloğu <b>en kısa sürede çözecek kişinin seçilmesi.</b> İşlem gücü = kazanma şansı.</div>
+        <div class="box ipucu"><span class="box-tag">Olası Soru</span> "Nonce nedir, neden gereklidir?" / "Proof of Work'ü kısaca tanımlayınız."</div>
+      </div>
+    </details>
+
+    <!-- M6 -->
+    <details class="module" data-topic="m-fork">
+      <summary>6) Çatallaşma (Fork): Soft Fork & Hard Fork
+        <label class="topic-check"><input type="checkbox"> Öğrendim</label></summary>
+      <div class="module-body">
+        <div class="box tanim"><span class="box-tag">Tanım</span> <b>Fork (çatallaşma):</b> blockchain bir veri zinciridir; veri yolunun <b>ayrılmasına</b> fork denir. Para birimlerinin değerini etkileyecek kadar önemlidir.</div>
+        <p><b>Neden fork?</b> Bir sorun çıkmış olabilir / daha akılcı bir çözüm geliştirilmiştir. Herkes talep edebilir ama <b>çoğunluğun kabul etmesi</b> gerekir (ve madencilerin ilgi göstermesi).</p>
+        <div class="table-scroll"><table>
+          <tr><th>Soft Fork</th><th>Hard Fork</th></tr>
+          <tr><td>Geriye <b>uyumlu</b></td><td>Geriye <b>uyumsuz</b> / mecburi</td></tr>
+          <tr><td>Ufak çaplı güncellemeler (program güncellemesi gibi)</td><td>Ayrışma sonrası iki zincir arası etkileşim <b>biter</b></td></tr>
+          <tr><td>Geriye dönülebilir uyum sürer</td><td><b>Geriye dönülemez</b></td></tr>
+          <tr><td>Mevcut yapıya yeni özellik ekleme</td><td>Örnek: <b>Bitcoin Gold</b>, Bitcoin Diamond</td></tr>
+        </table></div>
+        <div class="box karistirma"><span class="box-tag">Karıştırma</span> <b>Soft = uyumlu & küçük; Hard = uyumsuz & kalıcı ayrılma.</b> "Arıların kovanı ikiye bölmesi" benzetmesi = hard fork.</div>
+        <div class="box ek"><span class="box-tag">Ek Bilgi — slaytlarda yok</span> Fork'un temelinde projelerin <b>açık kaynak (open source)</b> olması yatar; herkes kodu geliştirip farklı yol izleyebilir.</div>
+        <div class="box ipucu"><span class="box-tag">Olası Soru</span> "Soft fork ile hard fork arasındaki farkı örnekle açıklayınız."</div>
+      </div>
+    </details>
+
+    <!-- M7 -->
+    <details class="module" data-topic="m-cuzdan">
+      <summary>7) Dijital Cüzdan (Wallet) & Türleri
+        <label class="topic-check"><input type="checkbox"> Öğrendim</label></summary>
+      <div class="module-body">
+        <div class="box tanim"><span class="box-tag">Tanım</span> <b>Kripto para cüzdanı:</b> <b>private key</b> ve <b>public key</b>'i depolayıp, kullanıcının dijital para gönderme/alma/bakiye görüntüleme işlemleri için <b>blockchain ile etkileşen bir programdır.</b> (Cüzdan parayı değil, <b>anahtarları</b> tutar.)</div>
+        <div class="table-scroll"><table>
+          <tr><th>Tür</th><th>Özellik</th></tr>
+          <tr><td><b>Sıcak (Hot) Cüzdan</b></td><td>İnternete bağlı (çevrimiçi), 7/24. Sık al-sat için uygun, daha riskli.</td></tr>
+          <tr><td><b>Soğuk (Cold) Cüzdan/Depo</b></td><td>Çevrimdışı. Uzun vade & yüksek miktar için ideal, en güvenli. Hacker erişemez.</td></tr>
+          <tr><td>Kağıt Cüzdan</td><td>QR + private/public key kağıda basılır. Maliyetsiz ama yanma/ıslanma riski.</td></tr>
+          <tr><td>Donanım Cüzdanı</td><td>USB'de saklanır. Güvenli ama maliyetli. Örn. <b>TREZOR, Ledger Nano S</b>.</td></tr>
+          <tr><td>Masaüstü Cüzdan</td><td>PC'ye indirilir (Electrum, Copay).</td></tr>
+          <tr><td>Mobil Cüzdan</td><td>Android/iOS uygulaması, QR ile anında ödeme.</td></tr>
+        </table></div>
+        <div class="box karistirma"><span class="box-tag">Karıştırma</span> <b>Sıcak = online = pratik ama riskli; Soğuk = offline = güvenli ama az pratik.</b> Kağıt ve donanım cüzdanlar <b>soğuk</b> gruba girer.</div>
+        <div class="box uyari"><span class="box-tag">Uyarı / Cüzdan Güvenliği</span> Cüzdanı yedekle, az parayı online tut, yazılımı güncelle, uzun-karmaşık şifre + ek güvenlik katmanları kullan. <b>Anahtar kaybı = para kaybı</b> (geri dönüşü yok).</div>
+        <div class="box ipucu"><span class="box-tag">Olası Soru</span> "Sıcak ve soğuk cüzdan arasındaki farkı yazınız."</div>
+      </div>
+    </details>
+
+    <!-- M8 -->
+    <details class="module" data-topic="m-para">
+      <summary>8) Para & Kripto Para Kavramı
+        <label class="topic-check"><input type="checkbox"> Öğrendim</label></summary>
+      <div class="module-body">
+        <div class="box tanim"><span class="box-tag">Tanım</span> <b>Para:</b> satın alma gücü olan, alış-verişi sağlayan <b>değişim aracı</b> ve toplumda <b>ortak değer ölçüsü.</b></div>
+        <p><b>Para fonksiyonları:</b> mübadele (değişim) aracı, ortak değer ölçüsü, tasarruf/borçlanma aracı, ekonomi politikası aracı.</p>
+        <p><b>Para özellikleri:</b> kolay taşınır, alt değerlere bölünebilir, dayanıklı (ısı/nem).</p>
+        <p><b>Para türleri:</b> mal para, temsili para, banknot/kağıt, madeni, kaydi, plastik para. <b>1971'den beri altın karşılığı para basımı kaldırıldı</b> (karşılıksız / iradi para).</p>
+        <div class="box tanim"><span class="box-tag">Tanım — Kripto Para</span> Merkezi otoritelerden <b>bağımsız</b> üretilen, transfer için kullanılan <b>şifreli değişim aracı.</b> İçindeki blockchain onu geleneksel sistemlerden daha güvenli kılar.</div>
+        <p><b>Bitcoin:</b> blockchain'in çıkardığı <b>ilk</b> kripto para. Kuran: <b>Satoshi Nakamoto</b> (kimliği bilinmiyor). Ödül her <b>4 yılda bir yarıya iner (halving)</b>; <b>maksimum Bitcoin sayısı bellidir</b> (sınırlı arz).</p>
+        <div class="box ipucu"><span class="box-tag">Olası Soru</span> "Paranın fonksiyonları nelerdir?" / "Bitcoin'i kim, neden kurdu; halving nedir?"</div>
+      </div>
+    </details>
+
+    <!-- M9 -->
+    <details class="module" data-topic="m-ico">
+      <summary>9) ICO & Airdrop
+        <label class="topic-check"><input type="checkbox"> Öğrendim</label></summary>
+      <div class="module-body">
+        <div class="box tanim"><span class="box-tag">Tanım</span> <b>ICO (Initial Coin Offering):</b> bir şirketin fon toplamak için kendi kripto parasını/token'ını piyasaya sürdüğü <b>kitle fonlama (crowdsale)</b> etkinliği. Genelde Bitcoin/Ether karşılığı token satılır; alanlar token (hisse benzeri) elde eder.</div>
+        <p><b>ICO adımları:</b> 1) Projenin sitesinden kayıt → 2) Verilen adrese ether/bitcoin gönder → 3) Şartlara göre hesabına <b>token</b> gelir.</p>
+        <p><b>Airdrop:</b> "havadan gelen yardım" — yeni coin'lerin <b>ücretsiz dağıtılması</b>; tanıtım ve topluluk oluşturma stratejisi.</p>
+        <div class="two-col">
+          <div class="box ornek"><span class="box-tag">Avantajlar</span> Yüksek ilerleme hızı, yüksek kâr getirisi, dünya çapında geniş yatırımcı portföyü, ön-satış sayesinde yatırımcı analizi.</div>
+          <div class="box uyari"><span class="box-tag">Dezavantajlar</span> Değer temelsizliği (fiyat dayanağı yok), araştırma yapmayan yatırımcılar, <b>sahte token/dolandırıcılık</b>, düzenleme eksikliği, akıllı sözleşme farklılıkları.</div>
+        </div>
+        <div class="box ipucu"><span class="box-tag">Olası Soru</span> "ICO nedir, avantaj ve dezavantajları nelerdir?"</div>
+      </div>
+    </details>
+
+    <!-- M10 -->
+    <details class="module" data-topic="m-platform">
+      <summary>10) Öne Çıkan Blockchain Platformları & Borsalar
+        <label class="topic-check"><input type="checkbox"> Öğrendim</label></summary>
+      <div class="module-body">
+        <div class="table-scroll"><table>
+          <tr><th>Platform</th><th>Özellik / Ağ Tipi</th></tr>
+          <tr><td><b>Hyperledger</b></td><td>Açık kaynak; banka & IoT & finans kurumları; Private+Public; ücretsiz.</td></tr>
+          <tr><td><b>Ethereum</b></td><td><b>Akıllı sözleşmelerde etkili</b>; Bitcoin'e göre esnek; para birimi <b>Ether</b>; Python/Go/C++.</td></tr>
+          <tr><td>Corda</td><td>Blockchain'den çok <b>DLT</b>'ye önem verir; akıllı sözleşmeyle çalışır; Private+izinli.</td></tr>
+          <tr><td>Chain</td><td>Finansal uygulamalar; sadece izinli kullanıcı; kurumsal lisans.</td></tr>
+          <tr><td>Ripple</td><td>Uluslararası para transferi; bankalar destekler.</td></tr>
+          <tr><td>Openchain / Multichain / Hydra</td><td>Çoğu Private/izinli; finans tabanlı projeler.</td></tr>
+        </table></div>
+        <p><b>Kripto Para Borsası:</b> aracı kurum olmadan kripto al-sat yapılan çevrimiçi platform; <b>komisyon</b> geliri elde eder, çalışması <b>arz-talebe</b> bağlıdır. (Örn. Bittrex.)</p>
+        <div class="box ipucu"><span class="box-tag">Olası Soru</span> "Ethereum'u diğer platformlardan ayıran özellik nedir?" → akıllı sözleşme.</div>
+      </div>
+    </details>
+
+    <!-- M11 -->
+    <details class="module" data-topic="m-yasal">
+      <summary>11) Yasal Statü & Geleneksel Bankacılık Karşılaştırması
+        <label class="topic-check"><input type="checkbox"> Öğrendim</label></summary>
+      <div class="module-body">
+        <div class="table-scroll"><table>
+          <tr><th>Kriter</th><th>Geleneksel Bankacılık</th><th>Dağıtık Sistem (Blockchain)</th></tr>
+          <tr><td>Otorite</td><td>Merkezi (banka)</td><td>Merkezi otorite yok</td></tr>
+          <tr><td>Güvenlik</td><td>Merkezi otorite sağlar</td><td>Ağdaki kullanıcıların bütünü + kriptografi</td></tr>
+          <tr><td>Doğrulama</td><td>Banka</td><td>Peer-to-peer</td></tr>
+          <tr><td>Gizlilik</td><td>Kimlik zorunlu, gizlilik yok</td><td>Kişisel bilgi gizliliği sağlanır</td></tr>
+          <tr><td>Hız</td><td>Uluslararası işlem prosedürler yüzünden uzun</td><td>Hızlı işlem</td></tr>
+          <tr><td>Ücret</td><td>İşlem ücreti</td><td>Düşük/minimum aracı</td></tr>
+        </table></div>
+        <div class="box uyari"><span class="box-tag">Uyarı — Yasal (Türkiye)</span> <b>BDDK, 6493 Sayılı kanun (27.06.2013):</b> "elektronik para" kavramı kanuna girse de, ihraç eden kurumun karşılık fonunu sabit tutmasını zorunlu kılar — bu <b>Bitcoin yapısına aykırıdır.</b> Kripto paralar hâlâ regülasyonlarca tam tanınmıyor.</div>
+        <div class="box onemli"><span class="box-tag">Dezavantajlar (Hafta 8)</span> İşlemler <b>geri alınamaz</b> (sadece ters işlemle), illegal alan kullanımı (örn. Silk Road), regülasyon problemleri, <b>aşırı değişken/manipüle edilebilir değer.</b></div>
+        <div class="box ipucu"><span class="box-tag">Olası Soru</span> "Kripto paraların dezavantajlarını sayınız." / "BDDK'nın kripto paraya yaklaşımı nedir?"</div>
+      </div>
+    </details>
+  </section>
+
+  <!-- ============ 3. CHEAT SHEET ============ -->
+  <section class="card" id="cheat">
+    <h2><span class="sec-num">3</span> Kavram Cheat Sheet</h2>
+    <p class="sec-sub">Her kart: terim · tek cümle tanım · örnek · sık karıştırma.</p>
+    <div class="cards" id="cheat-cards"><!-- JS dolduracak --></div>
+  </section>
+
+  <!-- ============ 4. HOW IT WORKS ============ -->
+  <section class="card" id="nasil">
+    <h2><span class="sec-num">4</span> Blockchain Nasıl Çalışır? (Adım Adım)</h2>
+    <p class="sec-sub">İşlemin doğuşundan kesinleşmesine kadar 7 adım. Sınavda diyagram/sıralama sorusu çıkabilir.</p>
+    <div class="flow">
+      <div class="flow-step"><span class="step-n">1</span><b>İşlem oluşturulur</b> — kullanıcı bir transfer emri verir (A → B).</div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-step"><span class="step-n">2</span><b>Ağa yayılır</b> — işlem tüm P2P ağına (node'lara) duyurulur.</div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-step"><span class="step-n">3</span><b>Node'lar doğrular</b> — bilgisayarlar protokole göre matematiksel kontrol yapar (sahibi gerçekten o mu, bakiye yeterli mi).</div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-step"><span class="step-n">4</span><b>İşlemler blokta toplanır</b> — onaylanan işlemler bir araya gelip <b>blok</b> oluşturur (her bloğun max hacmi var).</div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-step"><span class="step-n">5</span><b>Konsensüs sağlanır</b> — çoğunluk bloğun doğruluğunda uzlaşır (madenciler uygun <b>hash/nonce</b>'ı bulur — PoW).</div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-step"><span class="step-n">6</span><b>Blok zincire eklenir</b> — bloğa <b>zaman damgası + hash</b> eklenir ve bir önceki bloğa bağlanır.</div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-step"><span class="step-n">7</span><b>İşlem kesinleşir</b> — veri zincire eklendi → işlem taraflar arasında güvenle tamamlandı.</div>
+    </div>
+    <div class="box remember"><span class="box-tag">⭐ Bunu Unutma</span> Sıra: <b>İşlem → Yayın → Doğrulama → Blok → Konsensüs → Zincire ekleme → Kesinleşme.</b></div>
+  </section>
+
+  <!-- ============ 5. CRYPTOGRAPHY ============ -->
+  <section class="card" id="kripto">
+    <h2><span class="sec-num">5</span> Kriptografi Hızlı Rehberi</h2>
+    <p class="sec-sub">Hafta 1 (kriptoloji) + Hafta 5 (hash) temelli. Bazı kavramlar "Ek Bilgi" olarak işaretli.</p>
+
+    <div class="box tanim"><span class="box-tag">Tanım — Kriptoloji</span> En basit tanımıyla <b>şifreleme bilimi.</b> Göndericiden alıcıya iletinin güvenli ulaşmasını sağlar. Algoritmalar tamamen <b>matematiksel fonksiyonlardır.</b></div>
+
+    <h3>Sezar Şifresi (slayttaki örnek)</h3>
+    <div class="box ornek"><span class="box-tag">Örnek</span> Her harf alfabede <b>3 ileri</b> kaydırılır: A→D, B→E. Eski yöntemde algoritma gizliydi; <b>günümüzde algoritma bilinse bile</b> metin çözülememeli → <b>açık anahtarlı (public key) kripto</b> devreye girer.</div>
+
+    <h3>Public Key & Private/Secret Key</h3>
+    <div class="box onemli"><span class="box-tag">Önemli</span>
+      <b>Public Key (genel/açık anahtar):</b> herkesin görebileceği anahtar.<br>
+      <b>Secret/Private Key (gizli/özel anahtar):</b> yalnızca sahibinde olan, yazıyı çözen/işlemi imzalayan anahtar.
+    </div>
+
+    <h3>Hash Fonksiyonu (Hafta 5)</h3>
+    <div class="box tanim"><span class="box-tag">Tanım</span> Kriptografik hash fonksiyonu, veriyi sabit bir <b>hash değerine</b> çevirir. <b>Veride tek bir noktanın değişmesi tüm hash değerini değiştirir</b> → veri bütünlüğünü (data integrity) garanti eder.</div>
+    <div class="box uyari"><span class="box-tag">Sınav Uyarısı — Tek Yönlülük</span> Hash <b>tek yönlüdür (one-way)</b>: hash'ten orijinal veriye geri dönülemez. Şifreleme ise <b>çift yönlüdür</b> (doğru anahtarla geri açılır). Bunları karıştırma!</div>
+
+    <h3>Karşılaştırma Tabloları</h3>
+    <div class="table-scroll"><table>
+      <tr><th>&nbsp;</th><th>Hashing (Özetleme)</th><th>Encryption (Şifreleme)</th></tr>
+      <tr><td>Yön</td><td class="no">Tek yönlü (geri açılamaz)</td><td class="yes">Çift yönlü (geri açılır)</td></tr>
+      <tr><td>Amaç</td><td>Bütünlük / değişmedi mi?</td><td>Gizlilik / sadece yetkili okusun</td></tr>
+      <tr><td>Anahtar</td><td>Gerekmez</td><td>Gerekir</td></tr>
+      <tr><td>Blockchain'de</td><td>Blokları bağlama, doğrulama</td><td>Verinin gizli iletimi</td></tr>
+    </table></div>
+
+    <div class="table-scroll"><table>
+      <tr><th>&nbsp;</th><th>Public Key (Açık)</th><th>Private Key (Gizli)</th></tr>
+      <tr><td>Kim görür?</td><td>Herkes</td><td>Sadece sahibi</td></tr>
+      <tr><td>İşlev</td><td>Adres alma, doğrulama</td><td>İmzalama, harcama izni</td></tr>
+      <tr><td>Kaybı</td><td>Sorun değil (paylaşılabilir)</td><td><b>Para kaybı!</b> (geri dönüşü yok)</td></tr>
+    </table></div>
+
+    <div class="box ek"><span class="box-tag">Ek Bilgi — slaytlarda yok</span>
+      <b>Dijital İmza (Digital Signature):</b> gönderen <b>private key</b> ile işlemi imzalar; herkes <b>public key</b> ile imzanın geçerliliğini doğrular. Şifreleme verinin <b>içeriğini gizler</b>; dijital imza ise <b>kimliği + bütünlüğü ispatlar</b> (gizlemez).<br>
+      <b>Hash collision (çakışma):</b> iki farklı verinin aynı hash'i üretmesi; iyi bir hash fonksiyonunda (örn. <b>SHA-256</b>) pratikte imkânsıza yakındır.
+    </div>
+  </section>
+
+  <!-- ============ 6. BLOCK STRUCTURE ============ -->
+  <section class="card" id="blok">
+    <h2><span class="sec-num">6</span> Blok Yapısı Rehberi</h2>
+    <p class="sec-sub">Slaytlardaki alanlar: önceki hash, kendi hash'i, zaman damgası, nonce, veri, max hacim, Genesis.</p>
+
+    <div class="chain">
+      <div class="blk">
+        <h5>Blok N-1</h5>
+        <div class="field"><b>Önceki Hash:</b> 0000…(Genesis)</div>
+        <div class="field"><b>Zaman Damgası</b></div>
+        <div class="field"><b>Nonce:</b> 21450</div>
+        <div class="field"><b>İşlem Verileri</b></div>
+        <div class="field"><b>Bu Bloğun Hash'i:</b> A1B2…</div>
+      </div>
+      <div class="chain-link">⛓</div>
+      <div class="blk">
+        <h5>Blok N</h5>
+        <div class="field"><b>Önceki Hash:</b> A1B2…</div>
+        <div class="field"><b>Zaman Damgası</b></div>
+        <div class="field"><b>Nonce:</b> 90817</div>
+        <div class="field"><b>İşlem Verileri</b></div>
+        <div class="field"><b>Bu Bloğun Hash'i:</b> C3D4…</div>
+      </div>
+      <div class="chain-link">⛓</div>
+      <div class="blk">
+        <h5>Blok N+1</h5>
+        <div class="field"><b>Önceki Hash:</b> C3D4…</div>
+        <div class="field"><b>Zaman Damgası</b></div>
+        <div class="field"><b>Nonce:</b> 33102</div>
+        <div class="field"><b>İşlem Verileri</b></div>
+        <div class="field"><b>Bu Bloğun Hash'i:</b> E5F6…</div>
+      </div>
+    </div>
+
+    <div class="box onemli"><span class="box-tag">Önemli — Neden değiştirilemez?</span>
+      Her blok <b>bir önceki bloğun hash'ini</b> içerir. Eski bir bloktaki tek bir veri değişirse → o bloğun hash'i değişir → sonraki bloğun "önceki hash" alanı tutmaz → <b>zincirdeki tüm sonraki bloklar bozulur.</b> Bu yüzden blockchain <b>tamper-resistant (kurcalamaya dirençli)</b> sayılır.
+    </div>
+    <div class="box uyari"><span class="box-tag">Sınav İpucu — "Tamamen" değiştirilemez DEĞİL</span>
+      Teknik olarak <b>%100 immutable (değiştirilemez) değildir.</b> Saldırgan ağın çoğunluk işlem gücünü ele geçirir (örn. %51 saldırısı) ve sonraki tüm blokları yeniden hesaplarsa değiştirebilir — ama pratikte <b>çok maliyetli/zordur.</b> Doğru ifade: "değiştirilmesi pratikte çok zor", "tamamen imkânsız" değil.</div>
+    <div class="box ek"><span class="box-tag">Ek Bilgi — slaytlarda yok</span>
+      <b>Merkle Root:</b> blok içindeki tüm işlemlerin hash'lerinin birleştirilerek tek bir köke (Merkle root) indirgenmesi. Blok header'ında tutulur; bir işlemin bloğa ait olup olmadığını verinin tamamını indirmeden doğrulamayı sağlar. <b>Block Header</b> tipik olarak: önceki hash + Merkle root + zaman damgası + nonce içerir.</div>
+  </section>
+
+  <!-- ============ 7. CONSENSUS ============ -->
+  <section class="card" id="konsensus">
+    <h2><span class="sec-num">7</span> Konsensüs Mekanizmaları</h2>
+    <div class="box uyari"><span class="box-tag">Önce Oku</span> Bu dersin slaytlarında <b>yalnızca Proof of Work (PoW)</b> açıkça anlatılıyor (Hafta 5). PoS/DPoS/PBFT/PoA aşağıda <b>"Ek Bilgi"</b> olarak, sınav güvenliği için ekledim. Sınavda hocanın asıl vurgusu <b>PoW + konsensüs kavramıdır.</b></div>
+
+    <div class="box tanim"><span class="box-tag">Tanım — Konsensüs</span> Merkezi otorite olmadan, dağıtık ağdaki node'ların bir bloğun <b>geçerliliği üzerinde uzlaşma</b> yöntemidir. Blockchain'in 3 temel teknolojisinden biri.</div>
+
+    <h3>Proof of Work (slayttan)</h3>
+    <p>Binlerce kişi içinden bloğu <b>en kısa sürede çözecek (uygun hash/nonce'ı bulacak) kişinin seçilmesi.</b> Madenciler bol işlem gücüyle yarışır; kazanan blok ekler ve kripto para ödülü alır.</p>
+
+    <div class="table-scroll"><table>
+      <tr><th>Kriter</th><th>Proof of Work (PoW)</th><th class="ek-col">Proof of Stake (PoS) <small>(Ek bilgi)</small></th></tr>
+      <tr><td>Nasıl çalışır</td><td>İşlem gücüyle hash bulma yarışı</td><td>Kilitlenen (stake) coin miktarına göre validatör seçimi</td></tr>
+      <tr><td>Kim doğrular</td><td>Madenci (miner)</td><td>Validatör (stake sahibi)</td></tr>
+      <tr><td>Enerji</td><td class="no">Çok yüksek</td><td class="yes">Düşük</td></tr>
+      <tr><td>Hız</td><td>Daha yavaş (~10 dk/blok BTC)</td><td>Daha hızlı</td></tr>
+      <tr><td>Merkezileşme riski</td><td>Büyük madencilik havuzları</td><td>Çok coin = çok güç (zenginleşme)</td></tr>
+      <tr><td>Örnek</td><td>Bitcoin</td><td>Ethereum (2.0), Cardano</td></tr>
+    </table></div>
+
+    <div class="box ek"><span class="box-tag">Ek Bilgi — diğer mekanizmalar (slaytlarda yok)</span>
+      <ul style="margin:6px 0">
+        <li><b>DPoS (Delegated PoS):</b> kullanıcılar oy vererek az sayıda delege seçer; hızlı ama daha merkezi.</li>
+        <li><b>PBFT (Practical Byzantine Fault Tolerance):</b> düğümler oylaşarak uzlaşır; izinli ağlarda hızlı, az node için uygun.</li>
+        <li><b>PoA (Proof of Authority):</b> önceden onaylı, kimliği bilinen otoriteler doğrular; private/izinli ağlarda çok hızlı, az merkezsiz.</li>
+      </ul>
+    </div>
+
+    <div class="box ipucu"><span class="box-tag">Sınavda konsensüs karşılaştırma sorusu nasıl cevaplanır?</span>
+      1) <b>Önce konsensüsü tanımla</b> (merkezsiz uzlaşma). 2) <b>Kim doğruluyor</b> (madenci vs validatör). 3) <b>Enerji/hız/güvenlik</b> ekseninde kıyasla. 4) <b>Bir örnek platform ver</b> (PoW→Bitcoin, PoS→Ethereum). Kısa, eksenli ve örnekli cevap tam puan getirir.</div>
+  </section>
+
+  <!-- ============ 8. BTC vs ETH ============ -->
+  <section class="card" id="btc-eth">
+    <h2><span class="sec-num">8</span> Bitcoin vs Ethereum</h2>
+    <p class="sec-sub">Slayttaki kesin bilgiler + <span class="kw">Ek Bilgi</span> ile tamamlandı (tablo karşılaştırması slaytta tek parça yoktu).</p>
+    <div class="table-scroll"><table>
+      <tr><th>Kriter</th><th>Bitcoin</th><th>Ethereum</th></tr>
+      <tr><td>Temel amaç</td><td>Dijital para / değer transferi</td><td>Akıllı sözleşme & uygulama platformu</td></tr>
+      <tr><td>Akıllı sözleşme</td><td class="no">Sınırlı</td><td class="yes">Güçlü (asıl gücü)</td></tr>
+      <tr><td>Para birimi</td><td>Bitcoin (BTC)</td><td>Ether (ETH)</td></tr>
+      <tr><td>Konsensüs (slayt dönemi)</td><td>Proof of Work</td><td>PoW → <span class="muted">(sonradan PoS, ek bilgi)</span></td></tr>
+      <tr><td>Blok süresi <small>(ek bilgi)</small></td><td>~10 dakika</td><td>~10–15 saniye</td></tr>
+      <tr><td>Diller</td><td><span class="muted">Script (sınırlı)</span></td><td>Python, Go, C++ (slayt); Solidity (ek bilgi)</td></tr>
+      <tr><td>Arz</td><td>Sınırlı (max belli), 4 yılda halving</td><td>Sınır slaytta belirtilmemiş</td></tr>
+    </table></div>
+    <div class="box karistirma"><span class="box-tag">Karıştırma</span> <b>Bitcoin = para odaklı; Ethereum = programlanabilir / akıllı sözleşme odaklı.</b> "Hangi platform akıllı sözleşmede etkilidir?" → <b>Ethereum</b> (slayt birebir).</div>
+  </section>
+
+  <!-- ============ 9. SMART CONTRACTS ============ -->
+  <section class="card" id="akilli">
+    <h2><span class="sec-num">9</span> Akıllı Sözleşmeler (Smart Contracts)</h2>
+    <div class="box tanim"><span class="box-tag">Tanım</span> Blockchain ağında <b>önceden belirlenmiş koşulların oluşması durumunda</b> eylemlerin <b>otomatik</b> gerçekleşmesine akıllı sözleşme denir. Eylem; bir ödeme, kimlik doğrulama ya da resmi onay olabilir.</div>
+
+    <h3>Tetikleme & Yürütme Mantığı</h3>
+    <pre><code>EĞER (koşullar sağlandı) İSE
+    eylemi otomatik gerçekleştir   // ödeme / transfer / yetki ver
+DEĞİLSE
+    işlemi iptal et</code></pre>
+
+    <h3>Slayttaki Araç Satış Örneği (lifecycle)</h3>
+    <ol>
+      <li>Ali, ağda <b>ALI1234 public key</b> oluşturur (aracını satışa koyar; garaj kilidi OTO1234 ile ağa bağlı).</li>
+      <li>Ali aracı <b>40.000 TL</b>'ye satmak için <b>akıllı sözleşme</b> oluşturur; aracıya gerek yok.</li>
+      <li>Ayşe almak ister, <b>AYSE321 private key</b> oluşturur, ALI hesabına 40.000 TL gönderir.</li>
+      <li>Node'lar şartları kontrol eder: aracın gerçek sahibi ALI mı, Ayşe'nin bakiyesi yeterli mi.</li>
+      <li>Onay sonrası ALI hesabı +40.000, AYSE hesabı −40.000; Ayşe <b>OTO1234 garaj kilidini açma yetkisi</b> kazanır.</li>
+    </ol>
+
+    <div class="two-col">
+      <div class="box ornek"><span class="box-tag">Faydaları</span> Aracı yok → düşük maliyet, daha az işlem, şeffaflık, güvenlik, <b>tam otomatik</b> yürütme.</div>
+      <div class="box uyari"><span class="box-tag">Riskler</span> Anahtar kaybı, yazılım bilgisi gerekliliği, "sıfır tolerans" (kod ne diyorsa o olur), kapıdaki düşman (kötü niyetli erişim).</div>
+    </div>
+
+    <div class="box ek"><span class="box-tag">Ek Bilgi — slaytlarda yok</span>
+      <b>Değiştirilemezlik (immutability) problemi:</b> sözleşme zincire yazıldıktan sonra koddaki hata kolayca düzeltilemez. <b>Oracle problemi:</b> akıllı sözleşme zincir dışı (gerçek dünya) verisine doğrudan ulaşamaz; bu veriyi sağlayan <b>oracle</b>'a güvenmek zorundadır → tek zayıf nokta. <b>Gas:</b> Ethereum'da sözleşme çalıştırmanın işlem ücreti.</div>
+    <div class="box ipucu"><span class="box-tag">Olası Soru</span> "Akıllı sözleşme nedir, bir örnekle çalışma mantığını açıklayınız." → araç satış senaryosunu anlat.</div>
+  </section>
+
+  <!-- ============ 10. BLOCKCHAIN TYPES ============ -->
+  <section class="card" id="turler">
+    <h2><span class="sec-num">10</span> Blockchain Ağ Çeşitleri</h2>
+    <div class="box onemli"><span class="box-tag">Önemli — Hocanın taksonomisi</span> Hafta 2'de ağ çeşitleri <b>4 grup</b> olarak verilmiş: <b>Public, Consortium, Semi-Private, Private.</b> Karar ağacı: "Ağa herkes katılabilir mi?" + "Katılan herkes işlemlere ulaşabilir mi?"</div>
+    <div class="table-scroll"><table>
+      <tr><th>Tür</th><th>Ağa herkes katılır mı?</th><th>Herkes işlemleri görür mü?</th><th>Açıklama</th></tr>
+      <tr><td><b>Public</b></td><td class="yes">Evet</td><td class="yes">Evet</td><td>Her işlem tüm kullanıcılarca görülür; anonim profil mümkün.</td></tr>
+      <tr><td><b>Consortium</b></td><td class="yes">Evet (erişim)</td><td class="no">Hayır (seçili grup)</td><td>İşlemleri sadece seçilmiş grup görür; yetkililer açabilir.</td></tr>
+      <tr><td><b>Semi-Private</b></td><td class="no">Kriterle</td><td class="yes">Evet (kurum içi)</td><td>Belirlenen kriteri karşılayana izin; kurum bünyesi girer.</td></tr>
+      <tr><td><b>Private</b></td><td class="no">Hayır</td><td class="no">Hayır</td><td>Tek kuruluş kontrol eder; yetkilere ağ sahibi karar verir.</td></tr>
+    </table></div>
+
+    <div class="box ek"><span class="box-tag">Ek Bilgi — genel literatür terimleri</span>
+      Genel kaynaklarda ayrıca şu ikili kullanılır:
+      <ul style="margin:6px 0">
+        <li><b>Permissionless (izinsiz):</b> herkes katılır/doğrular (≈ Public). Örn. Bitcoin.</li>
+        <li><b>Permissioned (izinli):</b> sadece yetkili katılır (≈ Private/Consortium). Örn. Hyperledger.</li>
+        <li><b>Hybrid (hibrit):</b> public + private özelliklerini birleştirir.</li>
+      </ul>
+      Hocanın "Semi-Private"i, literatürdeki hybrid/permissioned'a yakındır.</div>
+    <div class="box karistirma"><span class="box-tag">Karıştırma</span> <b>Consortium</b>: erişim açık ama görünürlük kısıtlı. <b>Semi-Private</b>: erişim kriterli ama kurum içi görünür. İkisini ters çevirme!</div>
+  </section>
+
+  <!-- ============ 11. VS DATABASE ============ -->
+  <section class="card" id="vs-db">
+    <h2><span class="sec-num">11</span> Blockchain vs Geleneksel Veri Tabanı</h2>
+    <div class="table-scroll"><table>
+      <tr><th>Kriter</th><th>Geleneksel Veri Tabanı</th><th>Blockchain</th></tr>
+      <tr><td>Veri yapısı</td><td>Tablolar, satır satır</td><td>Zincirlenmiş bloklar (hash bağlı)</td></tr>
+      <tr><td>Kontrol</td><td>Merkezi (tek otorite)</td><td>Dağıtık (ağa yayılmış)</td></tr>
+      <tr><td>Veri değiştirme</td><td>Güncellenir/silinir</td><td>Pratikte değişmez; ters işlemle geri alınır</td></tr>
+      <tr><td>Güven modeli</td><td>Kuruma/aracıya güven</td><td>Kriptografi + konsensüse güven</td></tr>
+      <tr><td>Performans</td><td>Yüksek (hızlı)</td><td>Düşük (yavaş)</td></tr>
+      <tr><td>Şeffaflık</td><td>Düşük (kapalı)</td><td>Yüksek (public'te herkes görür)</td></tr>
+      <tr><td>Ölçeklenebilirlik</td><td>Yüksek</td><td>Sınırlı (zayıf nokta)</td></tr>
+      <tr><td>Güvenlik</td><td>Otoriteye bağlı, tek hata noktası</td><td>Dağıtık, tek hata noktası yok</td></tr>
+      <tr><td>Maliyet</td><td>Düşük</td><td>Yüksek (enerji/işlem)</td></tr>
+      <tr><td>Kullanım</td><td>Hızlı, merkezi, güvenilir taraf var</td><td>Aracısız, şeffaf, değiştirilemez kayıt gerekli</td></tr>
+    </table></div>
+    <div class="box ipucu"><span class="box-tag">Sınav İpucu — Blockchain NE ZAMAN kullanılmamalı?</span>
+      Güvenilir bir merkezi otorite zaten varsa, yüksek hız/düşük maliyet şartsa, veri sık güncelleniyor/silinmesi gerekiyorsa, gizlilik (tam mahremiyet) kritikse → <b>geleneksel veri tabanı daha doğrudur.</b> "Her şeye blockchain" yanlıştır.</div>
+  </section>
+
+  <!-- ============ 12. ADVANTAGES / LIMITS ============ -->
+  <section class="card" id="avantaj">
+    <h2><span class="sec-num">12</span> Avantajlar & Sınırlamalar</h2>
+    <div class="two-col">
+      <div class="box ornek"><span class="box-tag">Avantajlar</span>
+        <ul style="margin:6px 0">
+          <li><b>Şeffaflık</b> (public'te işlemler görülür)</li>
+          <li><b>İzlenebilirlik / bütünlük</b> (değiştirilemez kayıt)</li>
+          <li><b>Merkezsizlik</b> (tek otorite yok)</li>
+          <li><b>Güven ihtiyacını azaltır</b> (aracısız)</li>
+          <li><b>Otomasyon</b> (akıllı sözleşme)</li>
+          <li><b>Dayanıklılık</b> (tek hata noktası yok)</li>
+          <li><b>Daha az işlem, düşük maliyet, minimum aracı</b> (Hafta 3)</li>
+        </ul>
+      </div>
+      <div class="box uyari"><span class="box-tag">Sınırlamalar</span>
+        <ul style="margin:6px 0">
+          <li><b>Ölçeklenebilirlik</b> zayıf</li>
+          <li><b>Enerji tüketimi</b> (özellikle PoW)</li>
+          <li><b>Regülasyon</b> belirsizliği (BDDK/6493)</li>
+          <li><b>Gizlilik</b> (public'te şeffaflık mahremiyeti azaltır)</li>
+          <li><b>Depolama büyümesi</b> (zincir hep büyür)</li>
+          <li><b>İşlem hızı</b> düşük</li>
+          <li><b>İşlemler geri alınamaz</b> (ters işlem şart)</li>
+          <li><b>Anahtar kaybı = kalıcı kayıp</b></li>
+          <li><b>Aşırı değişken/manipüle değer</b>; <b>akıllı sözleşme/oracle</b> zafiyeti (ek bilgi)</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 13. APPLICATIONS ============ -->
+  <section class="card" id="uygulama">
+    <h2><span class="sec-num">13</span> Uygulama Alanları (Hafta 3)</h2>
+    <p class="sec-sub">Slaytta geçen gerçek örneklerle.</p>
+    <div class="table-scroll"><table>
+      <tr><th>Alan</th><th>Blockchain Çözümü / Örnek</th></tr>
+      <tr><td>Finans</td><td>Kurumsal finans platformları (Symbiont), dijital tahvil ticareti, merkezsiz tahmin piyasası (<b>Augur</b>)</td></tr>
+      <tr><td>İçerik & Telif (IP)</td><td>Dijital içerik/sanat eseri sahiplik belgesi (<b>Blockai, MyPowers</b>), mülkiyet ispatı</td></tr>
+      <tr><td>Ulaşım</td><td>Araç paylaşımı, şirketsiz gerçek-zamanlı paylaşım (<b>Uber/Lyft</b> alternatifi)</td></tr>
+      <tr><td>Kimlik</td><td>Müşteri gizliliğini koruyan dijital kimlik, yorum/geri bildirimde kimlik doğrulama (<b>TRST.im</b>)</td></tr>
+      <tr><td>Sağlık</td><td>Merkezi olmayan hasta kayıt yönetimi (<b>Bithealth</b>)</td></tr>
+      <tr><td>E-Ticaret / Tedarik</td><td>Sipariş yerine getirme akıllı sözleşmesi (<b>Playcoin</b>), emanet/yeddiemin servisi (<b>UbiMS</b>)</td></tr>
+      <tr><td>IoT</td><td>Merkezi olmayan nesnelerin interneti hizmeti, maddi varlıkların dijitalleştirilmesi (sahtecilik önleme)</td></tr>
+      <tr><td>Resmi belgeler</td><td>Döküman ve sahiplik belgelerinin dijital transferi, merkezsiz veri depolama</td></tr>
+    </table></div>
+    <div class="box ipucu"><span class="box-tag">Olası Soru</span> "Blockchain'in 3–4 kullanım alanını örnekle yazınız."</div>
+  </section>
+
+  <!-- ============ 14. LAST 15 MIN ============ -->
+  <section class="card" id="son15">
+    <h2><span class="sec-num">14</span> Son 15 Dakika Tekrarı</h2>
+    <p class="sec-sub">Sınava 15 dakika kala sadece burayı oku.</p>
+
+    <div class="box remember"><span class="box-tag">⭐ Kesin Tanımlar</span>
+      <ul style="margin:6px 0">
+        <li><b>Blockchain</b> = şifreli, dağıtık, zincirlenmiş bloklardan oluşan veri tabanı / kayıt defteri.</li>
+        <li><b>3 temel teknoloji</b> = Kriptografi + P2P + Konsensüs.</li>
+        <li><b>Hash</b> = tek yönlü özet; veri değişirse hash değişir.</li>
+        <li><b>Nonce</b> = farklı hash için eklenen rastgele sayı.</li>
+        <li><b>Madencilik</b> = işlem gücüyle doğru hash/nonce'ı bulup blok ekleme + ödül.</li>
+        <li><b>PoW</b> = bloğu en hızlı çözeni seçme.</li>
+        <li><b>Genesis</b> = ilk blok.</li>
+        <li><b>Akıllı sözleşme</b> = koşul sağlanınca otomatik yürüyen sözleşme.</li>
+        <li><b>DLT</b> = dağıtık defter; blockchain bir DLT türü.</li>
+        <li><b>Fork</b> = zincirin ayrılması (soft=uyumlu / hard=uyumsuz).</li>
+        <li><b>Cüzdan</b> = anahtarları (public/private) tutan program.</li>
+        <li><b>ICO</b> = kendi token'ını satarak fon toplama.</li>
+      </ul>
+    </div>
+
+    <div class="box karistirma"><span class="box-tag">En Sık 6 Hata</span>
+      <ol style="margin:6px 0">
+        <li>Hash'i şifreleme sanmak (hash tek yönlü!).</li>
+        <li>Public/Private key'i ters yazmak.</li>
+        <li>Soft/Hard fork'u karıştırmak.</li>
+        <li>Hot/Cold cüzdanı ters söylemek.</li>
+        <li>"Blockchain tamamen değiştirilemez" demek (pratikte zor, mutlak değil).</li>
+        <li>Coin ile Token'ı eş anlamlı sanmak.</li>
+      </ol>
+    </div>
+
+    <div class="box ipucu"><span class="box-tag">Ultra-Kısa Hafıza Notları</span>
+      <b>3T</b> = Kriptografi-P2P-Konsensüs · <b>Hash=tek yön</b> · <b>Nonce=rastgele</b> · <b>İlk blok=Genesis</b> · <b>BTC blok=10dk</b> · <b>Halving=4yıl</b> · <b>PoW=en hızlı çözen</b> · <b>Soft=uyumlu/Hard=uyumsuz</b> · <b>Hot=online/Cold=offline</b> · <b>Ethereum=akıllı sözleşme</b> · <b>BDDK=6493</b>.</div>
+  </section>
+
+  <!-- ============ 15. QUIZ ============ -->
+  <section class="card" id="quiz">
+    <h2><span class="sec-num">15</span> Quiz Modu</h2>
+    <p class="sec-sub">Sorular yalnızca slayt içeriğinden. Cevapla → "Kontrol Et" → neden doğru/yanlış açıklaması gelir.</p>
+    <div id="quiz-controls">
+      <button class="btn" id="quiz-start">▶ Quiz'i Başlat</button>
+      <button class="btn" id="quiz-shuffle">🔀 Karıştır & Yeniden</button>
+      <span class="muted" id="quiz-status"></span>
+    </div>
+    <div id="quiz-area"></div>
+    <div class="scorebar hidden" id="quiz-scorebar">
+      <button class="btn" id="quiz-check">✓ Tümünü Kontrol Et</button>
+      <span id="quiz-score">Puan: –</span>
+      <button class="btn" id="quiz-retry">↺ Tekrar Dene</button>
+    </div>
+  </section>
+
+  <!-- ============ 16. FLASHCARDS ============ -->
+  <section class="card" id="flash">
+    <h2><span class="sec-num">16</span> Flashcard Modu</h2>
+    <p class="sec-sub">Karta tıkla → çevir. "Biliyorum" / "Tekrar Etmeliyim" ile ilerle.</p>
+    <div id="fc-controls" style="margin-bottom:12px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+      <button class="btn" id="fc-prev">‹ Önceki</button>
+      <span class="muted" id="fc-counter">0 / 0</span>
+      <button class="btn" id="fc-next">Sonraki ›</button>
+      <button class="btn" id="fc-reset-deck">↺ Desteyi sıfırla</button>
+      <span class="muted" id="fc-stats"></span>
+    </div>
+    <div id="fc-area"></div>
+  </section>
+
+  <!-- ============ 17. EXAM STRATEGY ============ -->
+  <section class="card" id="strateji">
+    <h2><span class="sec-num">17</span> Sınav Stratejisi</h2>
+    <div class="box ipucu"><span class="box-tag">Tanım Soruları</span> Önce <b>tek cümle net tanım</b> ver, sonra 1 örnek/özellik ekle. Örn: "Hash, veriyi sabit uzunlukta tek yönlü bir özete çeviren fonksiyondur; veri değişirse hash tamamen değişir."</div>
+    <div class="box ipucu"><span class="box-tag">Karşılaştırma Soruları</span> <b>Tablo/eksen</b> kur: kriterleri sırala (kim doğrular, enerji, hız, örnek). Düz paragraf yerine madde madde yaz.</div>
+    <div class="box ipucu"><span class="box-tag">Çalışma Adımlarını Anlatma</span> <b>Sıralı numarala:</b> işlem→yayın→doğrulama→blok→konsensüs→ekleme→kesinleşme. Sıra puan kazandırır.</div>
+    <div class="box ipucu"><span class="box-tag">PoW vs PoS</span> "PoW işlem gücüyle yarış (enerji yüksek, BTC); PoS stake ile validatör seçimi (enerji düşük, ETH)" — iki cümlede bitir.</div>
+    <div class="box ipucu"><span class="box-tag">Kriptografi Soruları</span> Anahtar ayrımını vurgula: <b>public=herkes, private=sahibi</b>; <b>hash=tek yönlü, encryption=çift yönlü.</b></div>
+    <div class="box ipucu"><span class="box-tag">Senaryo Soruları</span> Senaryoda <b>kim-kime-ne</b> gönderiyor bul; araç satış örneğindeki gibi <b>public/private key + node doğrulama + akıllı sözleşme</b> adımlarına bağla.</div>
+    <div class="box karistirma"><span class="box-tag">Yanıltıcı Şıkları Yakala</span> "Her zaman / tamamen / %100 / hiçbir zaman" gibi <b>mutlak</b> ifadeler genelde tuzaktır (örn. "blockchain tamamen değiştirilemez" → yanlış). Ters çevrilmiş tanımlara dikkat (public↔private).</div>
+    <div class="box ipucu"><span class="box-tag">Zaman Yönetimi</span> Önce <b>kesin bildiklerini</b> işaretle, tanımları yaz; karşılaştırma/uzun soruları sona bırak. Boş bırakma — kısmi puan için anahtar terimi mutlaka yaz.</div>
+  </section>
+
+  </main>
+</div>
+
+<footer style="text-align:center; padding:24px; color:var(--text-soft); font-size:.85rem;">
+  Kaynak: 8 haftalık ders slaytları (Hafta 1–8). Offline çalışır · İlerlemen tarayıcıda kayıtlı.
+  <br>“Ek Bilgi” kutuları slaytlarda olmayan, sınav güvenliği için eklenmiş içeriklerdir.
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
